@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceBridge - Voice Enabled Formal Complaint System</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts for Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons for UI Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- jsPDF for reliable PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="ph-fill ph-microphone-stage"></i>
+                <h1>VoiceBridge</h1>
+            </div>
+            <div id="user-info-header" class="hidden">
+                <span id="header-user-email"></span>
+                <button id="logout-btn" class="btn btn-text">Logout</button>
+            </div>
+        </header>
+
+        <main class="app-content">
+            <!-- Login Section -->
+            <section id="login-section" class="card active">
+                <div class="card-header">
+                    <h2>Welcome to VoiceBridge</h2>
+                    <p>Login to file a formal complaint using your voice.</p>
+                </div>
+                <form id="login-form" class="card-body">
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <div class="input-wrapper">
+                            <i class="ph ph-envelope"></i>
+                            <input type="email" id="email" required placeholder="you@email.com">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="input-wrapper">
+                            <i class="ph ph-lock"></i>
+                            <input type="password" id="password" required placeholder="••••••••">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Login</button>
+                </form>
+            </section>
+
+            <!-- Home Section (Dashboard) -->
+            <section id="home-section" class="card hidden">
+                <div class="card-header">
+                    <h2>Dashboard</h2>
+                    <p>Welcome back! What would you like to do today?</p>
+                </div>
+                <div class="card-body">
+                    <div class="dashboard-actions">
+                        <button type="button" id="btn-new-complaint" class="btn btn-primary btn-large w-100 mb-3">
+                            <i class="ph ph-plus-circle"></i> File a New Complaint
+                        </button>
+                    </div>
+
+                    <div class="info-box">
+                        <h3><i class="ph ph-info"></i> How it works</h3>
+                        <ol class="how-it-works-list mt-2">
+                            <li>Click "File a New Complaint"</li>
+                            <li>Speak your issue clearly into the microphone</li>
+                            <li>We will automatically format it into an official document</li>
+                            <li>Download the text or PDF to submit it to the authorities</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Complaint Form Section -->
+            <section id="form-section" class="card hidden">
+                <div class="card-header">
+                    <h2>File a New Complaint</h2>
+                    <p>Speak your issue and we'll format it for you.</p>
+                </div>
+                <form id="complaint-form" class="card-body">
+                    <div class="form-row">
+                        <div class="form-group w-50">
+                            <label for="complainant-name">Full Name</label>
+                            <div class="input-wrapper">
+                                <i class="ph ph-user"></i>
+                                <input type="text" id="complainant-name" required placeholder="e.g. John Doe">
+                            </div>
+                        </div>
+                        <div class="form-group w-50">
+                            <label for="complainant-phone">Phone Number</label>
+                            <div class="input-wrapper">
+                                <i class="ph ph-phone"></i>
+                                <input type="tel" id="complainant-phone" required placeholder="e.g. 9876543210">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <label for="complainant-address">Your Residential Address</label>
+                        <div class="input-wrapper input-with-action">
+                            <i class="ph ph-house"></i>
+                            <input type="text" id="complainant-address" required
+                                placeholder="e.g. Apt 4B, 123 Elm St, City" style="padding-right: 48px;">
+                            <button type="button" id="btn-get-address" class="btn btn-icon btn-action"
+                                title="Get Current Location"
+                                style="position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: transparent; color: var(--primary-color);">
+                                <i class="ph ph-crosshair"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-row mt-3">
+                        <div class="form-group w-50">
+                            <label for="authority">Target Authority</label>
+                            <div class="select-wrapper">
+                                <i class="ph ph-buildings"></i>
+                                <select id="authority" required>
+                                    <option value="" disabled selected>Select an authority...</option>
+                                    <option value="police">Police Station</option>
+                                    <option value="municipal">Municipal Office</option>
+                                    <option value="consumer">Consumer Protection Portal</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group w-50">
+                            <label for="input-language">Spoken Language</label>
+                            <div class="select-wrapper">
+                                <i class="ph ph-translate"></i>
+                                <select id="input-language" required>
+                                    <option value="en-US" selected>English (US)</option>
+                                    <option value="en-IN">English (India)</option>
+                                    <option value="hi-IN">Hindi (India)</option>
+                                    <option value="te-IN">Telugu (India)</option>
+                                    <option value="ta-IN">Tamil (India)</option>
+                                    <option value="kn-IN">Kannada (India)</option>
+                                    <option value="mr-IN">Marathi (India)</option>
+                                    <option value="bn-IN">Bengali (India)</option>
+                                    <option value="es-ES">Spanish</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group w-50">
+                            <label for="incident-location">Incident Location</label>
+                            <div class="input-wrapper input-with-action">
+                                <i class="ph ph-map-pin"></i>
+                                <input type="text" id="incident-location" required
+                                    placeholder="e.g. 123 Main St, Springfield" style="padding-right: 48px;">
+                                <button type="button" id="btn-get-location" class="btn btn-icon btn-action"
+                                    title="Get Current Location"
+                                    style="position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: transparent; color: var(--primary-color);">
+                                    <i class="ph ph-crosshair"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <label>Complaint Details (Voice Input)</label>
+                        <div class="voice-input-container">
+                            <textarea id="complaint-text" rows="5"
+                                placeholder="Click the microphone and start speaking..." required></textarea>
+                            <div class="voice-controls">
+                                <button type="button" id="start-record-btn" class="btn btn-icon btn-pulse"
+                                    aria-label="Start Recording">
+                                    <i class="ph ph-microphone"></i>
+                                    <span class="recording-indicator hidden">Listening...</span>
+                                </button>
+                                <div id="recording-status" class="status-text hidden">Listening... Speak clearly.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row mt-4">
+                        <input type="hidden" id="usage-location" value="">
+                        <button type="button" id="download-txt-btn" class="btn btn-secondary w-100 mb-2"
+                            title="Download just your statement as a text file">
+                            <i class="ph ph-file-text"></i> Download TXT Statement
+                        </button>
+                    </div>
+                    <div class="form-row">
+                        <button type="button" id="download-pdf-form-btn" class="btn btn-success w-50"
+                            title="Download the formal formatted PDF document">
+                            <i class="ph ph-file-pdf"></i> Download PDF Letter
+                        </button>
+                        <button type="button" id="preview-btn" class="btn btn-primary w-50"
+                            title="Preview the formatted formal document">
+                            <i class="ph ph-eye"></i> Preview Complaint
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Preview Section -->
+            <section id="preview-section" class="card hidden">
+                <div class="card-header flex-between">
+                    <div>
+                        <h2>Complaint Preview</h2>
+                        <p>Review the generated formal document.</p>
+                    </div>
+                    <button class="btn btn-text" id="back-to-form-btn">
+                        <i class="ph ph-arrow-left"></i> Edit Details
+                    </button>
+                </div>
+                <div class="card-body">
+                    <!-- This div contents will be printed to PDF -->
+                    <div id="complaint-document" class="document-preview">
+                        <!-- Content inserted via JS -->
+                    </div>
+
+                    <div class="action-buttons mt-4 flex-between">
+                        <button type="button" id="download-pdf-btn" class="btn btn-success">
+                            <i class="ph ph-download-simple"></i> Download PDF Copy
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 VoiceBridge - Bridging speech to formal justice.</p>
+        </footer>
+    </div>
+
+    <script type="module" src="script.js?v=1.2"></script>
+</body>
+
+</html>
